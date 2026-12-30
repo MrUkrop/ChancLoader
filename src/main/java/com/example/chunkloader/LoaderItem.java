@@ -52,7 +52,9 @@ public class LoaderItem {
                         .decoration(TextDecoration.ITALIC, false)
         ));
 
+        // Переливающийся эффект без зачарований
         meta.setEnchantmentGlintOverride(true);
+
         meta.getPersistentDataContainer().set(typeKey, PersistentDataType.STRING,
                 is3x3 ? VALUE_3X3 : VALUE_1X1);
 
