@@ -5,15 +5,15 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
-import org.bukkit.block.BlockState;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.persistence.PersistentDataType;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public class LoaderManager {
@@ -21,6 +21,7 @@ public class LoaderManager {
     private final ChunkLoaderPlugin plugin;
 
     private final Set<Location> activeLoaders = new HashSet<>();
+    private final Map<Location, String> loaderTypes = new HashMap<>();
     private final File loadersFile;
 
     public LoaderManager(ChunkLoaderPlugin plugin) {
@@ -33,7 +34,7 @@ public class LoaderManager {
 
     public boolean isLoader(Block block) {
         if (block == null) return false;
-        return block.getType() == getLoaderMaterial() && hasLoaderTag(block);
+        return block.getType() == getLoaderMaterial();
     }
 
     private Material getLoaderMaterial() {
@@ -44,25 +45,13 @@ public class LoaderManager {
         }
     }
 
-    private boolean hasLoaderTag(Block block) {
-        BlockState state = block.getState();
-        return state.getPersistentDataContainer().has(
-                plugin.getLoaderItem().getTypeKey(), PersistentDataType.STRING);
-    }
-
     public String getType(Block block) {
-        BlockState state = block.getState();
-        return state.getPersistentDataContainer().get(
-                plugin.getLoaderItem().getTypeKey(), PersistentDataType.STRING);
+        return loaderTypes.get(block.getLocation());
     }
 
     public void activate(Block block, String type) {
-        BlockState state = block.getState();
-        state.getPersistentDataContainer().set(
-                plugin.getLoaderItem().getTypeKey(), PersistentDataType.STRING, type);
-        state.update(true, false);
-
         activeLoaders.add(block.getLocation());
+        loaderTypes.put(block.getLocation(), type);
         applyTickets(block.getLocation(), type, true);
         saveLoaders();
     }
@@ -73,6 +62,7 @@ public class LoaderManager {
             applyTickets(block.getLocation(), type, false);
         }
         activeLoaders.remove(block.getLocation());
+        loaderTypes.remove(block.getLocation());
         saveLoaders();
     }
 
@@ -120,13 +110,14 @@ public class LoaderManager {
             if (!(obj instanceof String s)) continue;
 
             String[] parts = s.split(",");
-            if (parts.length != 4) continue;
+            if (parts.length != 5) continue; // world,x,y,z,type
 
             try {
                 String worldName = parts[0];
                 int x = Integer.parseInt(parts[1]);
                 int y = Integer.parseInt(parts[2]);
                 int z = Integer.parseInt(parts[3]);
+                String type = parts[4];
 
                 World world = Bukkit.getWorld(worldName);
                 if (world == null) continue;
@@ -135,8 +126,8 @@ public class LoaderManager {
                 Block block = loc.getBlock();
                 if (!isLoader(block)) continue;
 
-                String type = getType(block);
                 activeLoaders.add(loc);
+                loaderTypes.put(loc, type);
                 applyTickets(loc, type, true);
             } catch (Exception e) {
                 plugin.getLogger().warning("Ошибка чтения прогрузчика: " + e.getMessage());
@@ -150,7 +141,8 @@ public class LoaderManager {
 
         for (Location loc : activeLoaders) {
             if (loc.getWorld() == null) continue;
-            list.add(loc.getWorld().getName() + "," + loc.getBlockX() + "," + loc.getBlockY() + "," + loc.getBlockZ());
+            String type = loaderTypes.getOrDefault(loc, LoaderItem.VALUE_1X1);
+            list.add(loc.getWorld().getName() + "," + loc.getBlockX() + "," + loc.getBlockY() + "," + loc.getBlockZ() + "," + type);
         }
 
         yml.set("loaders", list);
