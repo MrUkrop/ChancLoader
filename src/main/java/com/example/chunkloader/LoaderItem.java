@@ -29,9 +29,9 @@ public class LoaderItem {
     public ItemStack createLoader(boolean is3x3) {
         Material mat;
         try {
-            mat = Material.valueOf(plugin.getConfig().getString("loader-block", "CHORUS_FLOWER"));
+            mat = Material.valueOf(plugin.getConfig().getString("loader-block", "LODESTONE"));
         } catch (IllegalArgumentException e) {
-            mat = Material.CHORUS_FLOWER;
+            mat = Material.LODESTONE;
         }
 
         ItemStack item = new ItemStack(mat);
@@ -52,9 +52,7 @@ public class LoaderItem {
                         .decoration(TextDecoration.ITALIC, false)
         ));
 
-        // Переливающийся эффект без зачарований
         meta.setEnchantmentGlintOverride(true);
-
         meta.getPersistentDataContainer().set(typeKey, PersistentDataType.STRING,
                 is3x3 ? VALUE_3X3 : VALUE_1X1);
 
