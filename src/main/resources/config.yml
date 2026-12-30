@@ -1,0 +1,9 @@
+loader-block: CHORUS_FLOWER
+
+messages:
+  placed-1x1: "&aПрогрузчик 1x1 установлен. Чанк загружен."
+  placed-3x3: "&aПрогрузчик 3x3 установлен. 9 чанков загружены."
+  broken: "&cПрогрузчик снят. Чанк выгружен."
+  no-permission: "&cНедостаточно прав."
+  player-not-found: "&cИгрок не найден."
+  usage: "&eИспользование: /chunkloader give <игрок> <1x1|3x3>"
