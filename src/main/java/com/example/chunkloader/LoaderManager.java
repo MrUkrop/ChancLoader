@@ -39,9 +39,9 @@ public class LoaderManager {
 
     private Material getLoaderMaterial() {
         try {
-            return Material.valueOf(plugin.getConfig().getString("loader-block", "CHORUS_FLOWER"));
+            return Material.valueOf(plugin.getConfig().getString("loader-block", "LODESTONE"));
         } catch (IllegalArgumentException e) {
-            return Material.CHORUS_FLOWER;
+            return Material.LODESTONE;
         }
     }
 
@@ -110,7 +110,7 @@ public class LoaderManager {
             if (!(obj instanceof String s)) continue;
 
             String[] parts = s.split(",");
-            if (parts.length != 5) continue; // world,x,y,z,type
+            if (parts.length != 5) continue;
 
             try {
                 String worldName = parts[0];
