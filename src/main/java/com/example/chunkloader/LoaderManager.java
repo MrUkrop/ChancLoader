@@ -76,13 +76,23 @@ public class LoaderManager {
         if (LoaderItem.VALUE_3X3.equals(type)) {
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) {
-                    if (add) world.addPluginChunkTicket(cx + dx, cz + dz, plugin);
-                    else world.removePluginChunkTicket(cx + dx, cz + dz, plugin);
+                    if (add) {
+                        world.addPluginChunkTicket(cx + dx, cz + dz, plugin);
+                        world.setChunkForceLoaded(cx + dx, cz + dz, true);
+                    } else {
+                        world.removePluginChunkTicket(cx + dx, cz + dz, plugin);
+                        world.setChunkForceLoaded(cx + dx, cz + dz, false);
+                    }
                 }
             }
         } else {
-            if (add) world.addPluginChunkTicket(cx, cz, plugin);
-            else world.removePluginChunkTicket(cx, cz, plugin);
+            if (add) {
+                world.addPluginChunkTicket(cx, cz, plugin);
+                world.setChunkForceLoaded(cx, cz, true);
+            } else {
+                world.removePluginChunkTicket(cx, cz, plugin);
+                world.setChunkForceLoaded(cx, cz, false);
+            }
         }
     }
 
